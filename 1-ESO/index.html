@@ -1,1 +1,260 @@
-Juegos de Matemáticas de 1º ESO.
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>¡A la caja! – El supermercado matemático</title>
+<style>
+:root{color-scheme:light;--fondo:#e6f4f1;--panel:#fff;--tinta:#17324d;--verde:#087f6c;--rojo:#c93442;--amar:#ffd83d;--borde:#b9d9d2}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--fondo:#10232b;--panel:#19333d;--tinta:#eef8f6;--borde:#376069}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:18px "Trebuchet MS","Segoe UI",sans-serif}
+header{background:var(--verde);color:#fff;text-align:center;padding:12px 12px 20px}
+h1{margin:0 0 6px;font-size:clamp(1.5rem,4vw,2.4rem)}
+h2{margin:0 0 10px;font-size:1.25rem}
+.toldo{height:18px;background:repeating-linear-gradient(90deg,var(--rojo) 0 40px,#fff 40px 80px)}
+main{max-width:1150px;margin:auto;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+section{background:var(--panel);border:3px solid var(--borde);border-radius:18px;padding:14px}
+.ancho{grid-column:1/-1}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+#cesta{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px}
+.prod{border:2px solid var(--borde);border-bottom:8px solid #b7793b;border-radius:12px;text-align:center;padding:8px}
+.prod i{font-size:3rem;font-style:normal;display:block}
+.precio{display:inline-block;background:var(--amar);color:#222;font-weight:bold;font-size:1.2rem;padding:3px 10px;border-radius:6px;margin:4px}
+.caja{background:#34495e;color:#fff;border-color:#22313f}
+.lcd{background:#0d2b1d;color:#7dffae;border-radius:10px;padding:12px;font-size:1.3rem;line-height:1.6}
+input{width:9ch;font:bold 1.8rem inherit;font-family:inherit;text-align:right;padding:8px;border-radius:10px;border:3px solid var(--amar)}
+button{font:bold 1rem "Trebuchet MS",sans-serif;cursor:pointer;border:0;border-radius:12px;padding:13px 18px;background:var(--verde);color:#fff;margin:4px}
+button:focus-visible,input:focus-visible{outline:4px solid #ff8a00;outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.sec{background:var(--amar);color:#222}.peligro{background:var(--rojo)}
+#msg{font-weight:bold;text-align:center;font-size:1.2rem;border-style:dashed}
+#msg.ok{border-color:#19a35b}#msg.mal{border-color:var(--rojo)}
+#dinero,#bandeja{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+#bandeja{min-height:130px;background:#8b98a5;border:6px inset #b8c2cc;border-radius:14px;padding:10px;margin-bottom:8px}
+.d{margin:0;padding:0;color:#1d1d1d;background:var(--c);box-shadow:0 3px 5px #0005}
+.billete{width:112px;height:60px;border-radius:6px;border:4px double #fffc;font-size:1.5rem}
+.moneda{width:var(--s);height:var(--s);border-radius:50%;border:6px solid var(--a);font-size:1rem;line-height:1}
+.moneda small{display:block;font-size:.65rem}
+.d.marcada{outline:5px solid #ff2d75;outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🛒 ¡A la caja! – El supermercado matemático</h1>
+  <div>🧾 Compras completadas: <b id="hechas">0</b> de 5 &nbsp; ⭐ Puntos: <b id="puntos">0</b></div>
+</header>
+<div class="toldo"></div>
+
+<main id="juego">
+  <section>
+    <h2>🧺 Cesta de la compra</h2>
+    <div id="cesta"></div>
+  </section>
+
+  <section class="caja">
+    <h2 id="fase"></h2>
+    <div id="f1">
+      <p>¿Cuánto cuesta toda la compra?</p>
+      <label><input id="total" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Importe total en euros"> €</label>
+      <p><button id="comprobar">Comprobar compra</button></p>
+    </div>
+    <div id="f2" class="lcd" hidden></div>
+    <button class="sec" id="pista">💡 Pista</button>
+    <button class="sec" id="nueva" hidden></button>
+  </section>
+
+  <section class="ancho" id="msg" role="status" aria-live="polite"></section>
+
+  <section id="pDinero" hidden>
+    <h2>💶 Billetes y monedas</h2>
+    <div id="dinero"></div>
+  </section>
+
+  <section id="pBandeja" hidden>
+    <h2>Bandeja de devolución</h2>
+    <div id="bandeja"></div>
+    <button class="sec" id="quitar">↩️ Quitar</button>
+    <button class="peligro" id="vaciar">🗑️ Vaciar bandeja</button>
+    <button id="entregar">🤝 Entregar cambio</button>
+    <p>Toca una pieza de la bandeja para elegir cuál quitar. Si no eliges ninguna, se quita la última.</p>
+  </section>
+</main>
+
+<main id="resumen" hidden>
+  <section class="ancho" style="text-align:center">
+    <h2>🏆 ¡Turno terminado!</h2>
+    <p id="final"></p>
+    <button id="reiniciar">🔁 Jugar otra vez</button>
+  </section>
+</main>
+
+<script>
+"use strict";
+// Todos los importes se guardan en céntimos (números enteros)
+const PRODUCTOS = [
+  ["🥛","Leche",105],["🍞","Pan",95],["🥚","Huevos",235],["🍚","Arroz",145],["🍝","Pasta",115],
+  ["🍪","Galletas",185],["🧃","Zumo",165],["💧","Agua",65],["🥣","Cereales",279],["🍶","Yogures",189],
+  ["🍎","Bolsa de manzanas",229],["🍌","Plátanos",175],["🍫","Chocolate",135],["🫒","Aceite",695],
+  ["🧀","Queso",345],["🍅","Tomates",198],["🥔","Patatas",249],["🧴","Detergente",575]
+];
+const DINERO = [
+  [5000,"#f4a64c"],[2000,"#7fb4ee"],[1000,"#f28b86"],[500,"#c3cbc4"],
+  [200,"#f1ca55","#d5d9dd",72],[100,"#d5d9dd","#e3b83f",66],
+  [50,"#f1ca55","#d9aa2b",68],[20,"#f1ca55","#d9aa2b",62],[10,"#f1ca55","#d9aa2b",56],
+  [5,"#d98b60","#b96a40",60],[2,"#d98b60","#b96a40",54],[1,"#d98b60","#b96a40",48]
+];
+const ANIMOS = ["¡Genial! Cliente feliz 😄","¡Eres una máquina de calcular! 🚀","¡Cambio perfecto! 🌟","¡Muy bien! La cola avanza 👏","¡Matemáticas de diez! 🎉"];
+const $ = id => document.getElementById(id);
+const azar = n => Math.floor(Math.random() * n);
+const euros = c => (c / 100).toFixed(2).replace(".", ",") + " €";
+
+let hechas = 0, puntos = 0, errores = 0;
+let compra, total, pagado, fase, pistas, bandeja, marcada;
+
+function mensaje(texto, tipo = "") {
+  $("msg").textContent = texto;
+  $("msg").className = "ancho " + tipo;
+}
+
+function nuevaCompra() {
+  do {
+    const mezcla = [...PRODUCTOS];
+    compra = [];
+    const n = 3 + azar(5);
+    for (let i = 0; i < n; i++) {
+      const [icono, nombre, base] = mezcla.splice(azar(mezcla.length), 1)[0];
+      const precio = base + 5 * (azar(5) - 2);          // pequeña variación
+      const cantidad = Math.random() < .25 ? 2 + azar(2) : 1;
+      compra.push({icono, nombre, precio, cantidad});
+    }
+    total = compra.reduce((s, p) => s + p.precio * p.cantidad, 0);
+  } while (total >= 5000);
+
+  // El cliente paga con una de las cantidades redondas superiores al total
+  const opciones = [500,1000,1500,2000,2500,3000,4000,5000].filter(v => v > total);
+  pagado = opciones[azar(Math.min(3, opciones.length))];
+  fase = 1; pistas = 0; bandeja = []; marcada = -1;
+
+  $("cesta").innerHTML = compra.map(p =>
+    `<div class="prod"><i aria-hidden="true">${p.icono}</i>${p.nombre}<br>
+     <span class="precio">${euros(p.precio)}</span><br>Cantidad: <b>${p.cantidad}</b></div>`).join("");
+  $("fase").textContent = "Fase 1: calcula el total";
+  $("total").value = "";
+  $("f1").hidden = $("pista").hidden = false;
+  $("f2").hidden = $("nueva").hidden = $("pDinero").hidden = $("pBandeja").hidden = true;
+  mensaje("¡Llega un cliente! Calcula cuánto cuesta su compra.");
+  pintarBandeja();
+}
+
+function comprobarCompra() {
+  if (fase !== 1) return;
+  const texto = $("total").value.trim();
+  if (!/^\d+[,.]\d{2}$/.test(texto)) {
+    mensaje("✏️ Escribe el importe con dos decimales, por ejemplo 8,50", "mal");
+    return;
+  }
+  if (Number(texto.replace(/[,.]/, "")) !== total) {
+    errores++;
+    mensaje("🤔 Todavía no. Revisa tus multiplicaciones y sumas.", "mal");
+    return;
+  }
+  fase = 2; pistas = 0; puntos++;
+  $("puntos").textContent = puntos;
+  $("fase").textContent = "Fase 2: devuelve el cambio";
+  $("f1").hidden = true;
+  $("f2").hidden = $("pDinero").hidden = $("pBandeja").hidden = false;
+  $("f2").innerHTML = `Total de la compra: <b>${euros(total)}</b><br>El cliente entrega: <b>${euros(pagado)}</b><br>Cambio: <b>¿?</b>`;
+  mensaje("✅ ¡Correcto! +1 punto. Ahora prepara el cambio.", "ok");
+}
+
+function pieza(valor, indice) {
+  const [, color, aro, tam] = DINERO.find(d => d[0] === valor);
+  const b = document.createElement("button");
+  const num = valor >= 100 ? valor / 100 : valor;
+  const unidad = valor >= 100 ? "€" : "cént";
+  b.className = "d " + (valor >= 500 ? "billete" : "moneda") + (indice === marcada && indice >= 0 ? " marcada" : "");
+  b.style.cssText = `--c:${color};--a:${aro};--s:${tam}px`;
+  b.innerHTML = valor >= 500 ? `${num} €` : `${num}<small>${unidad}</small>`;
+  b.setAttribute("aria-label", `${num} ${valor >= 100 ? "euros" : "céntimos"}`);
+  return b;
+}
+
+const sumaBandeja = () => bandeja.reduce((s, v) => s + v, 0);
+
+function pintarBandeja() {
+  $("bandeja").replaceChildren(...bandeja.map((v, i) => {
+    const b = pieza(v, i);
+    b.onclick = () => { if (fase === 2) { marcada = marcada === i ? -1 : i; pintarBandeja(); } };
+    return b;
+  }));
+  $("quitar").disabled = $("vaciar").disabled = $("entregar").disabled = fase !== 2 || !bandeja.length;
+}
+
+DINERO.forEach(([valor]) => {
+  const b = pieza(valor, -1);
+  b.onclick = () => { if (fase === 2) { bandeja.push(valor); marcada = -1; pintarBandeja(); } };
+  $("dinero").append(b);
+});
+
+$("quitar").onclick = () => {
+  bandeja.splice(marcada >= 0 ? marcada : bandeja.length - 1, 1);
+  marcada = -1; pintarBandeja();
+};
+$("vaciar").onclick = () => { bandeja = []; marcada = -1; pintarBandeja(); };
+
+$("entregar").onclick = () => {
+  if (fase !== 2) return;
+  const diferencia = sumaBandeja() - (pagado - total);
+  if (diferencia !== 0) {
+    errores++;
+    mensaje(diferencia > 0 ? "🤔 Estás devolviendo de más. Revisa la resta y la bandeja."
+                           : "🤔 Falta dinero. Revisa la resta y la bandeja.", "mal");
+    return;
+  }
+  fase = 3; puntos++; hechas++; marcada = -1;
+  $("puntos").textContent = puntos;
+  $("hechas").textContent = hechas;
+  $("pista").hidden = true;
+  $("nueva").hidden = false;
+  $("nueva").textContent = hechas === 5 ? "🏆 Ver resumen" : "➡️ Nueva compra";
+  $("f2").innerHTML = `Total: <b>${euros(total)}</b><br>Entregado: <b>${euros(pagado)}</b><br>Cambio: <b>${euros(pagado - total)}</b>`;
+  mensaje(`${ANIMOS[hechas - 1]} +1 punto.`, "ok");
+  pintarBandeja();
+};
+
+$("pista").onclick = () => {
+  const ayudas = fase === 1
+    ? ["Tienes que sumar todos los productos de la cesta.",
+       "Si hay varias unidades, multiplica primero el precio por la cantidad y después suma."]
+    : ["Cambio = dinero entregado − precio de la compra.",
+       "Separa euros y céntimos. Empieza por la pieza más grande que no supere lo que te falta y repite."];
+  const i = Math.min(pistas++, 1);
+  mensaje(`💡 Pista ${i + 1}: ${ayudas[i]}`);
+};
+
+$("comprobar").onclick = comprobarCompra;
+$("total").onkeydown = e => { if (e.key === "Enter") comprobarCompra(); };
+
+$("nueva").onclick = () => {
+  if (hechas < 5) return nuevaCompra();
+  $("juego").hidden = true;
+  $("resumen").hidden = false;
+  $("final").innerHTML = `Has completado <b>5 compras</b> y conseguido <b>${puntos} de 10 puntos</b>.<br>
+    Respuestas que tuviste que corregir: <b>${errores}</b>.<br>
+    ${errores === 0 ? "¡Turno perfecto, sin ningún fallo! 🥇" : errores <= 3 ? "¡Gran trabajo en la caja! 🥈" : "¡Has perseverado hasta el final! Cada turno te hará más rápido. 💪"}`;
+};
+
+$("reiniciar").onclick = () => {
+  hechas = puntos = errores = 0;
+  $("hechas").textContent = $("puntos").textContent = 0;
+  $("juego").hidden = false;
+  $("resumen").hidden = true;
+  nuevaCompra();
+};
+
+nuevaCompra();
+</script>
+</body>
+</html>
