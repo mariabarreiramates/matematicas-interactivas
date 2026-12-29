@@ -1,0 +1,121 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matemáticas Interactivas</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f3f5fb;
+  color: #26334a;
+}
+
+header {
+  background: linear-gradient(135deg,#405de6,#7949c8);
+  color: white;
+  text-align: center;
+  padding: 65px 20px;
+}
+
+header h1 {
+  font-size: 38px;
+  margin: 0 0 15px;
+}
+
+header p {
+  font-size: 17px;
+  margin: 0;
+}
+
+main {
+  max-width: 950px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+h2 { text-align: center; margin-bottom: 30px; }
+
+.cursos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(230px,1fr));
+  gap: 22px;
+}
+
+.curso {
+  background: white;
+  padding: 30px 20px;
+  border-radius: 18px;
+  text-align: center;
+  box-shadow: 0 4px 15px #0000000d;
+}
+
+.curso .emoji { font-size: 48px; }
+
+.curso h3 { font-size: 23px; }
+
+.curso p {
+  color: #68758a;
+  min-height: 42px;
+}
+
+.curso a {
+  display: inline-block;
+  background: #5266df;
+  color: white;
+  text-decoration: none;
+  padding: 12px 25px;
+  border-radius: 10px;
+  font-weight: bold;
+}
+
+.curso a:hover { background: #3448bd; }
+
+footer {
+  text-align: center;
+  padding: 30px;
+  color: #788398;
+  font-size: 13px;
+}
+
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📐 Matemáticas Interactivas</h1>
+  <p>¡Aprender matemáticas también puede ser divertido!</p>
+</header>
+
+<main>
+  <h2>🎮 Elige tu curso</h2>
+
+  <div class="cursos">
+
+    <div class="curso">
+      <div class="emoji">🛒</div>
+      <h3>1º ESO</h3>
+      <p>Juegos, retos y actividades matemáticas.</p>
+      <a href="1-ESO/index.html">Entrar al curso</a>
+    </div>
+
+    <div class="curso">
+      <div class="emoji">📚</div>
+      <h3>4º ESO</h3>
+      <p>Desafíos matemáticos y juegos interactivos.</p>
+      <a href="4-ESO/index.html">Entrar al curso</a>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  Matemáticas Interactivas · ¡Aprende, juega y supera tus retos!
+</footer>
+
+</body>
+</html>
